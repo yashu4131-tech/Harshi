@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Special Question 💖</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffe6f0 0%, #ffd1e6 50%, #ffc2dd 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 32px 28px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(230, 57, 115, 0.18);
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .fade-in {
+      animation: fadeInScale 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.92) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .hero-img {
+      width: 210px;
+      height: 210px;
+      object-fit: cover;
+      border-radius: 20px;
+      margin: 0 auto 20px;
+      display: block;
+      box-shadow: 0 10px 25px rgba(255, 77, 136, 0.22);
+      animation: floatImg 3s ease-in-out infinite;
+    }
+
+    @keyframes floatImg {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      color: #c9184a;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    p.subtext {
+      font-size: 1rem;
+      color: #6c3b4c;
+      margin-bottom: 26px;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      min-height: 54px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 13px 32px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.2s ease;
+    }
+
+    #yesBtn {
+      background: linear-gradient(135deg, #ff4d88, #e61960);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(230, 25, 96, 0.35);
+    }
+
+    #yesBtn:hover {
+      transform: scale(1.07);
+      box-shadow: 0 12px 26px rgba(230, 25, 96, 0.45);
+    }
+
+    #yesBtn:active {
+      transform: scale(0.97);
+    }
+
+    #noBtn {
+      background: #f1f3f5;
+      color: #495057;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      position: relative;
+      z-index: 20;
+      transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.18s ease;
+    }
+
+    .video-wrapper {
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      margin-bottom: 18px;
+    }
+
+    video {
+      width: 100%;
+      max-height: 62vh;
+      display: block;
+    }
+
+    .celebrate-title {
+      font-size: 1.55rem;
+      color: #c9184a;
+      margin-bottom: 8px;
+    }
+
+    .celebrate-msg {
+      color: #592e3d;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Initial Prompt View -->
+  <div class="card fade-in" id="promptCard">
+    <img
+      class="hero-img"
+      src="https://i.imgur.com/Ma2WRYm.jpeg"
+      alt="Cute pleading character"
+    />
+    <h1>Happy New Year HARSHI 💖✨</h1>
+    <p class="subtext"> 🌹🍫🥰</p>
+
+    <div class="btn-group">
+      <button id="yesBtn" type="button">Yes! 💕</button>
+      <button id="noBtn" type="button">No 😢</button>
+    </div>
+  </div>
+
+  <!-- Video Celebration View -->
+  <div class="card hidden" id="videoCard">
+    <h2 class="celebrate-title">Have a great year ahead 🎉💖🥳</h2>
+    <div class="video-wrapper">
+      <video id="celebrationVideo" controls playsinline preload="auto">
+        <source src="https://yashu4131-tech.github.io/Anu/Anu.mp4" type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+    </div>
+    <p class="celebrate-msg">Video ala undhi! 🥰✨</p>
+  </div>
+
+  <script>
+    const promptCard = document.getElementById("promptCard");
+    const videoCard = document.getElementById("videoCard");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const celebrationVideo = document.getElementById("celebrationVideo");
+
+    // Web Audio API Sound Synthesizer
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // Upbeat chime sound for "Yes" click
+    function playClickSound() {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+
+        gain.gain.setValueAtTime(0.001, now + idx * 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.07 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.28);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now + idx * 0.07);
+        osc.stop(now + idx * 0.07 + 0.3);
+      });
+    }
+
+    // Playful zip/boing sound when "No" button dodges
+    function playDodgeSound() {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(680, now + 0.14);
+
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.17);
+    }
+
+    // Move "No" button to a random safe position inside the viewport
+    let dodgeCount = 0;
+    const dodgePhrases = [
+      "No 😢",
+      "Are you sure? 🥺",
+      "Think again! 🙈",
+      "Nice try! 😜",
+      "Catch me! 💨",
+      "Press Yes! 💖"
+    ];
+
+    function dodgeNoButton(e) {
+      if (e) e.preventDefault();
+      playDodgeSound();
+
+      dodgeCount++;
+      noBtn.textContent = dodgePhrases[dodgeCount % dodgePhrases.length];
+
+      // Grow the Yes button slightly each time No dodges
+      const yesScale = Math.min(1 + dodgeCount * 0.06, 1.45);
+      yesBtn.style.transform = `scale(${yesScale})`;
+
+      // Switch No button to fixed positioning on first dodge
+      if (noBtn.style.position !== "fixed") {
+        const rect = noBtn.getBoundingClientRect();
+        noBtn.style.position = "fixed";
+        noBtn.style.left = rect.left + "px";
+        noBtn.style.top = rect.top + "px";
+      }
+
+      const padding = 20;
+      const btnWidth = noBtn.offsetWidth;
+      const btnHeight = noBtn.offsetHeight;
+      const maxX = Math.max(padding, window.innerWidth - btnWidth - padding);
+      const maxY = Math.max(padding, window.innerHeight - btnHeight - padding);
+
+      const randomX = Math.floor(Math.random() * (maxX - padding + 1)) + padding;
+      const randomY = Math.floor(Math.random() * (maxY - padding + 1)) + padding;
+
+      noBtn.style.left = randomX + "px";
+      noBtn.style.top = randomY + "px";
+    }
+
+    noBtn.addEventListener("mouseenter", dodgeNoButton);
+    noBtn.addEventListener("click", dodgeNoButton);
+    noBtn.addEventListener("touchstart", dodgeNoButton, { passive: false });
+
+    // Switch from prompt view to video celebration view
+    yesBtn.addEventListener("click", () => {
+      playClickSound();
+      promptCard.classList.add("hidden");
+      noBtn.classList.add("hidden");
+      videoCard.classList.remove("hidden");
+      videoCard.classList.add("fade-in");
+
+      celebrationVideo.currentTime = 0;
+      celebrationVideo.play().catch(() => {
+        // Fallback if browser blocks unmuted autoplay; controls are enabled
+      });
+    });
+  </script>
+</body>
+</html>
